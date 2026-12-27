@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/effects.dart';
+import '../models/app_theme.dart';
 import '../models/game_models.dart';
 import '../providers/game_provider.dart';
 import '../providers/settings_provider.dart';
@@ -97,8 +99,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          const MathraLogo(),
-          const SizedBox(height: 16),
+          const MathraLogo(size: 200),
+          const SizedBox(height: 10),
+          const FancyText('දෙනුවන් ආකාශ්', size: 30),
+          const SizedBox(height: 10),
           GlassCard(
             child: Column(
               children: [
@@ -135,8 +139,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             tile('LEVELS', 'ලෙවල් 100', Icons.grid_view_rounded, const Color(0xFF3B82F6), () => _go(const LevelsScreen())),
           ),
           pair(
-            tile('THEMES', 'තීම් 15', Icons.palette_rounded, const Color(0xFF8B5CF6), () => _go(const ThemesScreen())),
-            tile('EFFECTS', 'Effect 25', Icons.auto_awesome_rounded, const Color(0xFFEC4899), () => _go(const EffectsScreen())),
+            tile('THEMES', 'තීම් ${AppThemes.all.length}', Icons.palette_rounded, const Color(0xFF8B5CF6), () => _go(const ThemesScreen())),
+            tile('EFFECTS', 'Effect ${GameEffect.values.length - 1}', Icons.auto_awesome_rounded, const Color(0xFFEC4899), () => _go(const EffectsScreen())),
           ),
           pair(
             tile('PHOTO', 'Background', Icons.wallpaper_rounded, const Color(0xFF14B8A6), () => _go(const SettingsScreen())),

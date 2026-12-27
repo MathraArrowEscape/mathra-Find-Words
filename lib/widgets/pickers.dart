@@ -6,7 +6,7 @@ import '../models/effects.dart';
 import '../providers/settings_provider.dart';
 import 'ui.dart';
 
-/// 15 theme buttons.
+/// Theme buttons.
 class ThemeGrid extends ConsumerWidget {
   final ScrollController? controller;
 
@@ -25,9 +25,9 @@ class ThemeGrid extends ConsumerWidget {
         for (final t in AppThemes.all)
           _Tile(
             selected: t.id == current.id,
-            label: t.name,
+            label: t.live != null ? '● ${t.name}' : t.name,
             textColor: t.text,
-            gradient: [t.bgTop, t.bgBottom],
+            gradient: t.background,
             onTap: () => ref.read(settingsProvider.notifier).setTheme(t.id),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -43,7 +43,7 @@ class ThemeGrid extends ConsumerWidget {
   }
 }
 
-/// 25 effect buttons plus "off".
+/// Effect buttons plus "off".
 class EffectGrid extends ConsumerWidget {
   final ScrollController? controller;
 

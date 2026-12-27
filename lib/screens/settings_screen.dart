@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/effects.dart';
+import '../models/app_theme.dart';
 import '../providers/game_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/storage_service.dart';
@@ -55,22 +57,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final t = s.theme;
     final hard = ref.watch(hardModeProvider);
 
-    Widget header(String text) => Padding(
-          padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
-          child: Text(text, style: TextStyle(color: t.textMuted, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+    Widget header(String text, IconData icon, Color color) => Padding(
+          padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
+          child: Row(
+            children: [
+              IconBadge(icon, color, size: 34),
+              const SizedBox(width: 12),
+              Text(text, style: TextStyle(color: t.text, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 2)),
+            ],
+          ),
         );
 
-    Widget toggle(String title, String sub, IconData icon, bool value, ValueChanged<bool> onChanged) =>
-        SwitchListTile(
-          secondary: Icon(icon, color: t.primary),
-          title: Text(title, style: TextStyle(color: t.text, fontWeight: FontWeight.w800)),
-          subtitle: Text(sub, style: TextStyle(color: t.textMuted, fontSize: 12)),
-          value: value,
-          onChanged: onChanged,
+    Widget toggle(String title, String sub, IconData icon, Color color, bool value, ValueChanged<bool> onChanged) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: GlassCard(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+              secondary: IconBadge(icon, color),
+              title: Text(title, style: TextStyle(color: t.text, fontWeight: FontWeight.w900)),
+              subtitle: Text(sub, style: TextStyle(color: t.textMuted, fontSize: 12)),
+              value: value,
+              onChanged: onChanged,
+            ),
+          ),
         );
 
-    Widget stored(String key, String title, String sub, IconData icon) => toggle(
-          title, sub, icon, StorageService.getBool(key, true),
+    Widget stored(String key, String title, String sub, IconData icon, Color color) => toggle(
+          title, sub, icon, color, StorageService.getBool(key, true),
           (v) async {
             await StorageService.setBool(key, v);
             if (mounted) setState(() {});
@@ -80,35 +95,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return AppPage(
       title: 'SETTINGS',
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: [
-          header('GAME'),
-          GlassCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              children: [
-                stored('haptic_enabled', 'Vibration', 'අකුරු තේරීමේදී vibrate වෙනවා', Icons.vibration_rounded),
-                toggle('Hard Mode', 'හොයන්න ඕන වචන හංගනවා', Icons.visibility_off_rounded, hard, (v) {
-                  StorageService.setBool('hard_mode', v);
-                  ref.read(hardModeProvider.notifier).state = v;
-                }),
-              ],
-            ),
-          ),
-          header('BACKGROUND PHOTO'),
+          const MathraLogo(size: 130),
+          const SizedBox(height: 14),
+          header('GAME', Icons.sports_esports_rounded, const Color(0xFF3B82F6)),
+          stored('haptic_enabled', 'Vibration', 'අකුරු තේරීමේදී vibrate වෙනවා', Icons.vibration_rounded, const Color(0xFFF59E0B)),
+          toggle('Hard Mode', 'හොයන්න ඕන වචන හංගනවා', Icons.visibility_off_rounded, const Color(0xFFEF4444), hard, (v) {
+            StorageService.setBool('hard_mode', v);
+            ref.read(hardModeProvider.notifier).state = v;
+          }),
+          header('BACKGROUND PHOTO', Icons.wallpaper_rounded, const Color(0xFF14B8A6)),
           GlassCard(
             child: Column(
               children: [
                 Row(
                   children: [
-                    Expanded(child: GameButton(label: 'CHOOSE', icon: Icons.add_photo_alternate_rounded, color: t.primary, height: 50, onTap: _pick)),
+                    Expanded(child: GameButton(label: 'CHOOSE', icon: Icons.add_photo_alternate_rounded, color: t.primary, height: 52, onTap: _pick)),
                     const SizedBox(width: 10),
                     Expanded(
                       child: GameButton(
                         label: 'REMOVE',
                         icon: Icons.delete_rounded,
                         color: s.background == null ? Colors.grey : const Color(0xFFEF4444),
-                        height: 50,
+                        height: 52,
                         onTap: s.background == null ? null : () => ref.read(settingsProvider.notifier).clearBackground(),
                       ),
                     ),
@@ -130,18 +140,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
           ),
-          header('LOOK'),
-          GameButton(label: 'THEMES (15)', subtitle: t.name, icon: Icons.palette_rounded, color: const Color(0xFF8B5CF6), onTap: () => _go(const ThemesScreen())),
+          header('LOOK', Icons.brush_rounded, const Color(0xFF8B5CF6)),
+          GameButton(label: 'THEMES (${AppThemes.all.length})', subtitle: t.name, icon: Icons.palette_rounded, color: const Color(0xFF8B5CF6), height: 66, onTap: () => _go(const ThemesScreen())),
           const SizedBox(height: 10),
-          GameButton(label: 'EFFECTS (25)', subtitle: s.effect.label, icon: Icons.auto_awesome_rounded, color: const Color(0xFFEC4899), onTap: () => _go(const EffectsScreen())),
-          header('UPDATES'),
-          GlassCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: stored('auto_update', 'Auto update check', 'App එක open වෙද්දී GitHub බලනවා', Icons.autorenew_rounded),
-          ),
-          const SizedBox(height: 10),
+          GameButton(label: 'EFFECTS (${GameEffect.values.length - 1})', subtitle: s.effect.label, icon: Icons.auto_awesome_rounded, color: const Color(0xFFEC4899), height: 66, onTap: () => _go(const EffectsScreen())),
+          header('UPDATES', Icons.system_update_rounded, const Color(0xFF22C55E)),
+          stored('auto_update', 'Auto update check', 'App එක open වෙද්දී අලුත් version බලනවා', Icons.autorenew_rounded, const Color(0xFF22C55E)),
+          const SizedBox(height: 4),
           GameButton(label: 'CHECK FOR UPDATE', icon: Icons.system_update_rounded, color: const Color(0xFF22C55E), onTap: () => checkForUpdate(context)),
-          header('MORE'),
+          header('MORE', Icons.more_horiz_rounded, const Color(0xFF64748B)),
           GameButton(label: 'ABOUT', icon: Icons.info_rounded, color: const Color(0xFF3B82F6), onTap: () => _go(const AboutScreen())),
           const SizedBox(height: 10),
           GameButton(label: 'RESET PROGRESS', icon: Icons.restart_alt_rounded, color: const Color(0xFFEF4444), onTap: _reset),

@@ -397,6 +397,167 @@ class _EffectPainter extends CustomPainter {
           canvas.drawPath(path, _line(c, 0.35, 8)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
           canvas.drawPath(path, _line(c, 0.85, 2));
         }
+      case GameEffect.fish:
+        for (var i = 0; i < 14; i++) {
+          final p = _seed[i];
+          final dir = i.isEven ? 1.0 : -1.0;
+          final k = _wrap(p[0] + t * (0.03 + p[2] * 0.04));
+          final x = (dir > 0 ? k : 1 - k) * (w + 100) - 50;
+          final o = Offset(x, h * (0.1 + p[1] * 0.85) + sin(t * 2 + i) * 8);
+          final r = 9 + p[3] * 10;
+          final c = _party[i % _party.length];
+          final tail = sin(t * 8 + i) * r * 0.25;
+          canvas.drawOval(Rect.fromCenter(center: o, width: r * 2.2, height: r * 1.2), _fill(c, 0.8));
+          canvas.drawPath(
+            Path()
+              ..moveTo(o.dx - dir * r, o.dy)
+              ..lineTo(o.dx - dir * r * 1.9, o.dy - r * 0.6 + tail)
+              ..lineTo(o.dx - dir * r * 1.9, o.dy + r * 0.6 + tail)
+              ..close(),
+            _fill(c, 0.7),
+          );
+          canvas.drawCircle(o + Offset(dir * r * 0.55, -r * 0.15), r * 0.16, _fill(Colors.white, 0.95));
+        }
+        for (final p in _seed.skip(20).take(20)) {
+          canvas.drawCircle(_drift(size, p, t, 0.05, -1, 8), 2 + p[5] * 4, _line(_pale, 0.4, 1));
+        }
+      case GameEffect.waves:
+        const cols = [Color(0xFF48CAE4), Color(0xFF0096C7), Color(0xFF0077B6), Color(0xFF023E8A)];
+        for (var i = 0; i < 4; i++) {
+          final base = h * (0.72 + i * 0.07);
+          final path = Path()..moveTo(0, h);
+          for (var x = 0.0; x <= w + 10; x += 10) {
+            path.lineTo(x, base + sin(x / (60 + i * 15) + t * (1.4 - i * 0.2) + i * 2) * 16);
+          }
+          path
+            ..lineTo(w + 10, h)
+            ..close();
+          canvas.drawPath(path, _fill(cols[i], 0.6));
+        }
+      case GameEffect.moon:
+        for (final p in _seed.take(70)) {
+          final a = 0.2 + 0.7 * sin(t * (0.6 + p[2] * 2) + p[3] * 6.28).abs();
+          canvas.drawCircle(Offset(p[0] * w, p[1] * h), 0.8 + p[4] * 1.6, _fill(_pale, a));
+        }
+        final m = Offset(w * 0.8, h * 0.12);
+        const glow = Color(0xFFFFF3B0);
+        canvas.drawCircle(m, 55 + sin(t) * 5, _fill(glow, 0.2)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20));
+        canvas.drawCircle(m, 32, _fill(glow, 0.95));
+        canvas.drawCircle(m + const Offset(-9, -6), 7, _fill(const Color(0xFFE0D48A), 0.6));
+        canvas.drawCircle(m + const Offset(10, 10), 5, _fill(const Color(0xFFE0D48A), 0.6));
+        final k = _wrap(t / 4);
+        if (k < 0.25) {
+          final head = Offset(w * (0.9 - k * 3), h * (0.05 + k * 1.2));
+          canvas.drawLine(head, head + const Offset(50, -20), _line(_pale, 1 - k * 4, 2));
+        }
+      case GameEffect.clouds:
+        for (var i = 0; i < 7; i++) {
+          final p = _seed[i];
+          final x = _wrap(p[0] + t * (0.01 + p[2] * 0.02)) * (w + 240) - 120;
+          final o = Offset(x, h * (0.05 + p[1] * 0.85));
+          final r = 18 + p[3] * 20;
+          final path = Path()
+            ..addOval(Rect.fromCircle(center: o, radius: r))
+            ..addOval(Rect.fromCircle(center: o + Offset(r, r * 0.25), radius: r * 0.75))
+            ..addOval(Rect.fromCircle(center: o + Offset(-r, r * 0.3), radius: r * 0.7));
+          canvas.drawPath(path, _fill(_pale, 0.3));
+        }
+      case GameEffect.synthwave:
+        const pink = Color(0xFFFF2BD6);
+        final horizon = h * 0.62;
+        canvas.drawCircle(Offset(w / 2, horizon - 40), 70, _fill(const Color(0xFFFF9E00), 0.5));
+        canvas.drawLine(Offset(0, horizon), Offset(w, horizon), _line(pink, 0.8, 2));
+        for (var i = -8; i <= 8; i++) {
+          canvas.drawLine(Offset(w / 2 + i * w * 0.04, horizon), Offset(w / 2 + i * w * 0.25, h), _line(pink, 0.45, 1.2));
+        }
+        for (var i = 0; i < 10; i++) {
+          final k = _wrap(i / 10 + t * 0.12);
+          final y = horizon + (h - horizon) * k * k;
+          canvas.drawLine(Offset(0, y), Offset(w, y), _line(const Color(0xFF00F0FF), 0.15 + k * 0.5, 1.2));
+        }
+      case GameEffect.jellyfish:
+        for (var i = 0; i < 9; i++) {
+          final p = _seed[i];
+          final pulse = sin(t * 2.5 + i);
+          final o = _drift(size, p, t, 0.025, -1, 30);
+          final r = 14 + p[5] * 16;
+          final c = i.isEven ? const Color(0xFFC77DFF) : const Color(0xFF48CAE4);
+          final rw = r * (1 + pulse * 0.15);
+          canvas.drawArc(Rect.fromCenter(center: o, width: rw * 2, height: r * 1.8), pi, pi, true, _fill(c, 0.55));
+          for (var j = -2; j <= 2; j++) {
+            final x = o.dx + j * rw * 0.35;
+            canvas.drawPath(
+              Path()
+                ..moveTo(x, o.dy)
+                ..quadraticBezierTo(x + sin(t * 3 + j + i) * 9, o.dy + r, x, o.dy + r * 1.9),
+              _line(c, 0.5, 1.5),
+            );
+          }
+        }
+      case GameEffect.lanterns:
+        for (var i = 0; i < 16; i++) {
+          final p = _seed[i];
+          final o = _drift(size, p, t, 0.035, -1, 20);
+          final s = 10 + p[5] * 10;
+          final c = _party[i % _party.length];
+          canvas.drawCircle(o, s * 1.8, _fill(c, 0.2 + sin(t * 3 + i).abs() * 0.12)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
+          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: o, width: s * 1.4, height: s * 1.7), Radius.circular(s * 0.4)), _fill(c, 0.85));
+          canvas.drawCircle(o, s * 0.3, _fill(const Color(0xFFFFF3B0), 0.95));
+          for (var j = -1; j <= 1; j++) {
+            canvas.drawLine(o + Offset(j * s * 0.45, s * 0.85), o + Offset(j * s * 0.45 + sin(t * 2 + i) * 3, s * 2), _line(c, 0.7, 1.5));
+          }
+        }
+      case GameEffect.planets:
+        for (final p in _seed.take(60)) {
+          canvas.drawCircle(Offset(_wrap(p[0] - t * 0.008) * w, p[1] * h), 0.6 + p[2] * 1.5, _fill(_pale, 0.6));
+        }
+        for (var i = 0; i < 4; i++) {
+          final p = _seed[i + 60];
+          final o = Offset(w * (0.12 + i * 0.25), h * (0.15 + p[1] * 0.7) + sin(t * 0.5 + i) * 25);
+          final r = 14 + p[3] * 18;
+          final c = _party[(i * 2) % _party.length];
+          canvas.drawCircle(o, r, _fill(c, 0.75));
+          canvas.drawCircle(o + Offset(-r * 0.3, -r * 0.3), r * 0.35, _fill(Colors.white, 0.25));
+          if (i.isEven) {
+            _rotated(canvas, o, -0.35, () {
+              canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: r * 3.2, height: r * 0.8), _line(_pale, 0.55, 2.5));
+            });
+          }
+        }
+      case GameEffect.rainbow:
+        final center = Offset(w / 2, h * 0.55);
+        for (var i = 0; i < _party.length; i++) {
+          canvas.drawArc(Rect.fromCircle(center: center, radius: w * 0.62 - i * 13), pi, pi, false,
+              _line(_party[i], 0.25 + sin(t + i * 0.6).abs() * 0.25, 12));
+        }
+        for (final p in _seed.take(30)) {
+          canvas.drawCircle(_drift(size, p, t, 0.05, 1), 2 + p[5] * 2, _fill(_party[(p[3] * 6).floor()], 0.7));
+        }
+      case GameEffect.kites:
+        for (var i = 0; i < 8; i++) {
+          final p = _seed[i];
+          final o = Offset(
+            w * (0.08 + p[0] * 0.84) + sin(t * (0.5 + p[2]) + i) * 30,
+            h * (0.08 + p[1] * 0.7) + cos(t * (0.7 + p[3]) + i) * 20,
+          );
+          final r = 16 + p[5] * 12;
+          _rotated(canvas, o, sin(t + i) * 0.25, () {
+            canvas.drawPath(
+              Path()
+                ..moveTo(0, -r)
+                ..lineTo(r * 0.75, 0)
+                ..lineTo(0, r * 1.2)
+                ..lineTo(-r * 0.75, 0)
+                ..close(),
+              _fill(_party[i % _party.length], 0.85),
+            );
+            final tail = Path()..moveTo(0, r * 1.2);
+            for (var j = 1; j <= 5; j++) {
+              tail.lineTo(sin(t * 4 + j + i) * 7, r * 1.2 + j * 9);
+            }
+            canvas.drawPath(tail, _line(_pale, 0.7, 1.5));
+          });
+        }
     }
   }
 

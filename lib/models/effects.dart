@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// 25 background effects. `none` turns effects off.
+/// Background effects. `none` turns effects off.
 enum GameEffect {
   none('No Effect', Icons.block_rounded),
   snow('Snow', Icons.ac_unit_rounded),
@@ -27,7 +27,17 @@ enum GameEffect {
   music('Music', Icons.music_note_rounded),
   diamonds('Diamonds', Icons.diamond_rounded),
   neonWaves('Neon Waves', Icons.graphic_eq_rounded),
-  letterRain('Letter Rain', Icons.abc_rounded);
+  letterRain('Letter Rain', Icons.abc_rounded),
+  fish('Fish', Icons.set_meal_rounded),
+  waves('Sea Waves', Icons.tsunami_rounded),
+  moon('Moon Night', Icons.nightlight_round),
+  clouds('Clouds', Icons.wb_cloudy_rounded),
+  synthwave('Retro Grid', Icons.grid_4x4_rounded),
+  jellyfish('Jellyfish', Icons.pool_rounded),
+  lanterns('Lanterns', Icons.light_rounded),
+  planets('Planets', Icons.language_rounded),
+  rainbow('Rainbow', Icons.looks_rounded),
+  kites('Kites', Icons.paragliding_rounded);
 
   final String label;
   final IconData icon;

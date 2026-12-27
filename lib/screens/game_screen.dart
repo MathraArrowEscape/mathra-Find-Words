@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -25,6 +26,27 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   GridCoordinate? _hint;
   final Map<int, (Offset, Color)> _bursts = {};
   int _burstId = 0;
+  final Stopwatch _watch = Stopwatch()..start();
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && _watch.isRunning) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  String get _time {
+    final s = _watch.elapsed.inSeconds;
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
 
   GridCoordinate? _cellAt(Offset p, int n) {
     if (_gridSide <= 0) return null;
@@ -69,7 +91,16 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final t = settings.theme;
     final hardMode = ref.watch(hardModeProvider);
     ref.listen(gameProvider, (before, after) {
-      if (before != null) _onFound(before, after);
+      if (before == null) return;
+      if (!identical(before.grid, after.grid)) {
+        _watch
+          ..reset()
+          ..start();
+        _hint = null;
+        _bursts.clear();
+      }
+      _onFound(before, after);
+      if (after.status == GameStatus.won) _watch.stop();
     });
     final won = state.status == GameStatus.won;
     final found = state.words.where((w) => w.isFound).length;
@@ -103,6 +134,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     ),
                     const SizedBox(width: 10),
                     Text('$found/${state.words.length}', style: TextStyle(color: t.text, fontWeight: FontWeight.w900)),
+                    const SizedBox(width: 12),
+                    Icon(Icons.timer_rounded, color: t.primary, size: 18),
+                    const SizedBox(width: 4),
+                    Text(_time, style: TextStyle(color: t.text, fontWeight: FontWeight.w900)),
                   ],
                 ),
               ),
@@ -146,15 +181,29 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   Widget _grid(GameState state, GameNotifier notifier, AppThemeData t, GameEffect effect, double outer) {
     final n = state.gridSize;
+    final cell = _gridSide / n;
+    final colors = <GridCoordinate, Color>{
+      for (final w in state.words)
+        if (w.isFound)
+          for (final c in w.coordinates) c: w.color,
+    };
+    final selected = state.currentSelection.toSet();
     return Container(
       width: outer,
       height: outer,
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: t.card.withValues(alpha: 0.85),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(t.card, Colors.white, 0.12)!, t.card],
+        ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: t.primary.withValues(alpha: 0.7), width: 1.5),
-        boxShadow: [BoxShadow(color: t.primary.withValues(alpha: 0.3), blurRadius: 22)],
+        border: Border.all(color: t.primary, width: 1.5),
+        boxShadow: [
+          BoxShadow(color: Color.lerp(t.primary, Colors.black, 0.5)!, offset: const Offset(0, 7)),
+          BoxShadow(color: t.primary.withValues(alpha: 0.35), blurRadius: 26),
+        ],
       ),
       child: Listener(
         behavior: HitTestBehavior.opaque,
@@ -172,17 +221,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: CustomPaint(
-                painter: WordPillPainter(
-                  gridSize: n,
-                  foundWords: state.words.where((w) => w.isFound).toList(),
-                  currentSelection: state.currentSelection,
-                  selectionColor: t.primary,
-                  hint: _hint,
-                ),
-              ),
-            ),
-            Positioned.fill(
               child: Column(
                 children: [
                   for (var r = 0; r < n; r++)
@@ -192,24 +230,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                         children: [
                           for (var c = 0; c < n; c++)
                             Expanded(
-                              child: Center(
-                                child: AnimatedScale(
-                                  scale: state.currentSelection.contains(GridCoordinate(r, c)) ? 1.35 : 1,
-                                  duration: const Duration(milliseconds: 120),
-                                  child: FittedBox(
-                                    child: SizedBox(
-                                      width: 30,
-                                      height: 34,
-                                      child: Center(
-                                        child: Text(
-                                          state.grid[r][c],
-                                          textScaler: TextScaler.noScaling,
-                                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: t.text),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              child: _LetterTile(
+                                letter: state.grid[r][c],
+                                cell: cell,
+                                color: selected.contains(GridCoordinate(r, c)) ? t.primary : colors[GridCoordinate(r, c)],
+                                lifted: selected.contains(GridCoordinate(r, c)),
+                                hinted: _hint == GridCoordinate(r, c),
                               ),
                             ),
                         ],
@@ -250,6 +276,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 color: w.isFound ? w.color : t.card.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: w.isFound ? w.color : t.border, width: 1.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color.lerp(w.isFound ? w.color : t.card, Colors.black, 0.45)!,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: Text(
                 w.word,
@@ -270,12 +302,34 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   }
 
   Widget _winPanel(GameState state, GameNotifier notifier, AppThemeData t) {
+    final perWord = _watch.elapsed.inSeconds / max(1, state.words.length);
+    final stars = perWord <= 20 ? 3 : (perWord <= 40 ? 2 : 1);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: GlassCard(
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 1100),
+              curve: Curves.elasticOut,
+              builder: (_, k, _) => Transform.scale(
+                scale: k,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Icon(
+                        Icons.star_rounded,
+                        size: i == 1 ? 52 : 40,
+                        color: i < stars ? Colors.amber : t.border,
+                        shadows: const [Shadow(color: Color(0x88000000), offset: Offset(0, 4))],
+                      ),
+                  ],
+                ),
+              ),
+            ),
             Text('🎉 නියමයි! CONGRATULATIONS!', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: t.text)),
             const SizedBox(height: 10),
             Row(
@@ -303,59 +357,52 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   }
 }
 
-class WordPillPainter extends CustomPainter {
-  final int gridSize;
-  final List<WordPlacement> foundWords;
-  final List<GridCoordinate> currentSelection;
-  final Color selectionColor;
-  final GridCoordinate? hint;
+/// A raised 3D letter block.
+class _LetterTile extends StatelessWidget {
+  final String letter;
+  final double cell;
+  final Color? color;
+  final bool lifted;
+  final bool hinted;
 
-  WordPillPainter({
-    required this.gridSize,
-    required this.foundWords,
-    required this.currentSelection,
-    required this.selectionColor,
-    this.hint,
+  const _LetterTile({
+    required this.letter,
+    required this.cell,
+    required this.color,
+    required this.lifted,
+    required this.hinted,
   });
 
   @override
-  void paint(Canvas canvas, Size size) {
-    if (gridSize <= 0) return;
-    final cell = size.width / gridSize;
-
-    Offset center(GridCoordinate c) => Offset((c.col + 0.5) * cell, (c.row + 0.5) * cell);
-
-    void capsule(GridCoordinate a, GridCoordinate b, Color color) {
-      canvas.drawLine(
-        center(a),
-        center(b),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = cell * 0.78,
-      );
-    }
-
-    for (final w in foundWords) {
-      capsule(w.coordinates.first, w.coordinates.last, w.color.withValues(alpha: 0.55));
-    }
-    if (currentSelection.isNotEmpty) {
-      capsule(currentSelection.first, currentSelection.last, selectionColor.withValues(alpha: 0.6));
-    }
-    final h = hint;
-    if (h != null && h.row < gridSize && h.col < gridSize) {
-      canvas.drawCircle(
-        center(h),
-        cell * 0.45,
-        Paint()
-          ..color = Colors.amber
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3,
-      );
-    }
+  Widget build(BuildContext context) {
+    final face = color ?? (hinted ? const Color(0xFFFFD54F) : const Color(0xFFFFF4DC));
+    final depth = max(1.0, cell * 0.09);
+    final gap = cell * 0.05;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      margin: EdgeInsets.fromLTRB(gap, lifted ? 0 : gap, gap, gap + (lifted ? gap + depth : depth)),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color.lerp(face, Colors.white, 0.4)!, face],
+        ),
+        borderRadius: BorderRadius.circular(cell * 0.22),
+        boxShadow: [
+          BoxShadow(color: Color.lerp(face, const Color(0xFF5A3000), 0.45)!, offset: Offset(0, depth)),
+        ],
+      ),
+      child: Text(
+        letter,
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(
+          fontSize: cell * 0.52,
+          height: 1,
+          fontWeight: FontWeight.w900,
+          color: color == null ? const Color(0xFF4A2A0A) : Colors.white,
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(covariant WordPillPainter old) => true;
 }
