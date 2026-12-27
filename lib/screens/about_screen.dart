@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/settings_provider.dart';
 import '../services/native.dart';
-import '../services/update_service.dart';
 import '../widgets/ui.dart';
 import '../widgets/update_dialog.dart';
 
@@ -56,14 +55,18 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           const SizedBox(height: 10),
           GameButton(label: 'TikTok', subtitle: '@mathra_quotes_1', icon: Icons.music_note_rounded, color: const Color(0xFFFE2C55), onTap: () => openLink(tiktokUrl)),
           const SizedBox(height: 10),
-          GameButton(label: 'DOWNLOADS', subtitle: 'GitHub Releases', icon: Icons.download_rounded, color: const Color(0xFF3B82F6), onTap: () => openLink('https://github.com/$githubRepo/releases')),
-          const SizedBox(height: 10),
           GameButton(label: 'CHECK FOR UPDATE', icon: Icons.system_update_rounded, color: const Color(0xFF22C55E), onTap: () => checkForUpdate(context)),
           const SizedBox(height: 18),
           Text(
-            'Based on Find Words by sidhant947. Modified by Akash Denuwan (2026).\nLicensed under GPLv3, with no warranty.',
+            '© 2026 Akash Denuwan · mathra Quotes',
             textAlign: TextAlign.center,
-            style: body(12),
+            style: TextStyle(color: t.text, fontSize: 15, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Original game: sidhant947 · GPLv3, no warranty',
+            textAlign: TextAlign.center,
+            style: body(10),
           ),
           TextButton(
             onPressed: () => openLink('https://www.gnu.org/licenses/gpl-3.0.html'),

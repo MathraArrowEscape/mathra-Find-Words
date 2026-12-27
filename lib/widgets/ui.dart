@@ -222,33 +222,27 @@ class GlassCard extends ConsumerWidget {
   }
 }
 
-/// "mathra" logo in the Pacifico script font.
+/// mathra Find Words logo artwork.
 class MathraLogo extends ConsumerWidget {
   final double size;
 
-  const MathraLogo({super.key, this.size = 58});
+  const MathraLogo({super.key, this.size = 210});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(themeProvider);
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ShaderMask(
-            blendMode: BlendMode.srcIn,
-            shaderCallback: (r) => LinearGradient(colors: [t.primary, t.secondary]).createShader(r),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text('mathra', style: TextStyle(fontFamily: 'Pacifico', fontSize: size, height: 1.45)),
-            ),
-          ),
-          Text(
-            'FIND WORDS',
-            style: TextStyle(fontSize: size * 0.45, fontWeight: FontWeight.w900, letterSpacing: 6, color: t.text),
-          ),
-        ],
+    return Center(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * 0.14),
+          boxShadow: [BoxShadow(color: t.primary.withValues(alpha: 0.55), blurRadius: 26)],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(size * 0.14),
+          child: Image.asset('assets/images/logo.jpg', fit: BoxFit.cover),
+        ),
       ),
     );
   }
