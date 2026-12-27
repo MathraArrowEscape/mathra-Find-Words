@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+
+class AppThemeData {
+  final String id;
+  final String name;
+  final Color bgTop;
+  final Color bgBottom;
+  final Color primary;
+  final Color secondary;
+  final Color card;
+  final Color text;
+  final bool isDark;
+
+  const AppThemeData({
+    required this.id,
+    required this.name,
+    required this.bgTop,
+    required this.bgBottom,
+    required this.primary,
+    required this.secondary,
+    required this.card,
+    required this.text,
+    this.isDark = true,
+  });
+
+  Color get textMuted => text.withValues(alpha: 0.68);
+  Color get border => text.withValues(alpha: 0.16);
+
+  ThemeData toMaterialTheme() {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: primary,
+      brightness: isDark ? Brightness.dark : Brightness.light,
+    ).copyWith(primary: primary, secondary: secondary, surface: card, onSurface: text);
+    return ThemeData(
+      useMaterial3: true,
+      fontFamily: 'Fredoka',
+      colorScheme: scheme,
+      scaffoldBackgroundColor: bgBottom,
+    );
+  }
+}
+
+/// The 15 themes of mathra Find Words.
+class AppThemes {
+  static const all = <AppThemeData>[
+    AppThemeData(id: 'mathra', name: 'Mathra Night', bgTop: Color(0xFF2B1055), bgBottom: Color(0xFF0B0620), primary: Color(0xFFFF2E93), secondary: Color(0xFF7B5CFF), card: Color(0xFF23164A), text: Color(0xFFFFFFFF)),
+    AppThemeData(id: 'ocean', name: 'Ocean', bgTop: Color(0xFF065A82), bgBottom: Color(0xFF031B34), primary: Color(0xFF00B4D8), secondary: Color(0xFF4361EE), card: Color(0xFF0A3352), text: Color(0xFFE6F7FF)),
+    AppThemeData(id: 'sunset', name: 'Sunset', bgTop: Color(0xFF8E2DE2), bgBottom: Color(0xFF4A0D2B), primary: Color(0xFFFF6B35), secondary: Color(0xFFFF2D75), card: Color(0xFF4E1548), text: Color(0xFFFFF3E8)),
+    AppThemeData(id: 'forest', name: 'Forest', bgTop: Color(0xFF14532D), bgBottom: Color(0xFF04150B), primary: Color(0xFF22C55E), secondary: Color(0xFF84CC16), card: Color(0xFF123820), text: Color(0xFFECFDF3)),
+    AppThemeData(id: 'neon', name: 'Neon', bgTop: Color(0xFF10002B), bgBottom: Color(0xFF000000), primary: Color(0xFF00F5D4), secondary: Color(0xFFF15BB5), card: Color(0xFF14142B), text: Color(0xFFFFFFFF)),
+    AppThemeData(id: 'amoled', name: 'AMOLED', bgTop: Color(0xFF000000), bgBottom: Color(0xFF000000), primary: Color(0xFF10B981), secondary: Color(0xFF3B82F6), card: Color(0xFF121212), text: Color(0xFFFFFFFF)),
+    AppThemeData(id: 'royal', name: 'Royal Gold', bgTop: Color(0xFF1F1B4D), bgBottom: Color(0xFF090821), primary: Color(0xFFD4A017), secondary: Color(0xFF6D5BD0), card: Color(0xFF221F4A), text: Color(0xFFFFF8E1)),
+    AppThemeData(id: 'cherry', name: 'Cherry', bgTop: Color(0xFF7F0A2C), bgBottom: Color(0xFF1F0009), primary: Color(0xFFFF3B5C), secondary: Color(0xFFFF8FA3), card: Color(0xFF4A0A1E), text: Color(0xFFFFF0F3)),
+    AppThemeData(id: 'lava', name: 'Lava', bgTop: Color(0xFF5A1500), bgBottom: Color(0xFF120300), primary: Color(0xFFFF4800), secondary: Color(0xFFFFB000), card: Color(0xFF33100A), text: Color(0xFFFFF1E6)),
+    AppThemeData(id: 'galaxy', name: 'Galaxy', bgTop: Color(0xFF240046), bgBottom: Color(0xFF03001C), primary: Color(0xFF9D4EDD), secondary: Color(0xFF4CC9F0), card: Color(0xFF1C0F45), text: Color(0xFFF3E8FF)),
+    AppThemeData(id: 'midnight', name: 'Midnight Blue', bgTop: Color(0xFF1E293B), bgBottom: Color(0xFF020617), primary: Color(0xFF3B82F6), secondary: Color(0xFF8B5CF6), card: Color(0xFF172033), text: Color(0xFFF1F5F9)),
+    AppThemeData(id: 'candy', name: 'Candy', bgTop: Color(0xFFFFD6E8), bgBottom: Color(0xFFD9E8FF), primary: Color(0xFFFF4D9D), secondary: Color(0xFF7C6CFF), card: Color(0xFFFFFFFF), text: Color(0xFF3B1F4A), isDark: false),
+    AppThemeData(id: 'mint', name: 'Mint', bgTop: Color(0xFFD8FFF0), bgBottom: Color(0xFFBDEBFF), primary: Color(0xFF059669), secondary: Color(0xFF0284C7), card: Color(0xFFFFFFFF), text: Color(0xFF063B35), isDark: false),
+    AppThemeData(id: 'clean', name: 'Clean White', bgTop: Color(0xFFFFFFFF), bgBottom: Color(0xFFEEF2F7), primary: Color(0xFF2563EB), secondary: Color(0xFF7C3AED), card: Color(0xFFFFFFFF), text: Color(0xFF1E293B), isDark: false),
+    AppThemeData(id: 'peach', name: 'Peach', bgTop: Color(0xFFFFE5CC), bgBottom: Color(0xFFFFC8C8), primary: Color(0xFFE85D04), secondary: Color(0xFFD6336C), card: Color(0xFFFFF7F0), text: Color(0xFF4A2410), isDark: false),
+  ];
+
+  static AppThemeData byId(String id) =>
+      all.firstWhere((t) => t.id == id, orElse: () => all.first);
+}
