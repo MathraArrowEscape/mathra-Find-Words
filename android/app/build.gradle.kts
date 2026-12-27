@@ -23,6 +23,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Android lint itself crashes with these build tools, so skip it for release builds.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
 
     dependenciesInfo {
         includeInApk = false
@@ -31,8 +36,6 @@ android {
 
     defaultConfig {
         applicationId = "com.mathraquotes.findwords"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
